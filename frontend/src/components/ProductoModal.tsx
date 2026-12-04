@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import Icon from './Icon'
 import { CantidadInput } from './NumeroInput'
+import SelectMenu from './SelectMenu'
 import { cantidadAApi, cantidadDesdeApi } from '../lib/numeros'
 import type { Categoria, Producto, Proveedor } from '../api/types'
 import {
@@ -127,7 +128,7 @@ export default function ProductoModal({ producto, onClose, onSaved }: Props) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} autoComplete="off">
           <div className="modal-body">
             <div className="form-grid">
               <div className={`field field-full ${errorNombre ? 'invalid' : ''}`}>
@@ -150,20 +151,16 @@ export default function ProductoModal({ producto, onClose, onSaved }: Props) {
 
               <div className={`field ${errorCategoria ? 'invalid' : ''}`}>
                 <label htmlFor="p-categoria">Categoría</label>
-                <select
-                  className="input"
+                <SelectMenu
                   id="p-categoria"
                   value={categoria}
-                  onChange={(e) => {
-                    setCategoria(e.target.value)
+                  placeholder="Selecciona una categoría"
+                  options={categorias.map((c) => ({ value: c.id, label: c.nombre }))}
+                  onChange={(v) => {
+                    setCategoria(v)
                     if (errorCategoria) setErrorCategoria('')
                   }}
-                >
-                  <option value="" disabled>Selecciona una categoría</option>
-                  {categorias.map((c) => (
-                    <option key={c.id} value={c.id}>{c.nombre}</option>
-                  ))}
-                </select>
+                />
                 <span className="error">
                   <Icon name="info" />
                   <span className="err-text">{errorCategoria}</span>
@@ -172,31 +169,22 @@ export default function ProductoModal({ producto, onClose, onSaved }: Props) {
 
               <div className="field">
                 <label htmlFor="p-proveedor">Proveedor</label>
-                <select
-                  className="input"
+                <SelectMenu
                   id="p-proveedor"
                   value={proveedor}
-                  onChange={(e) => setProveedor(e.target.value)}
-                >
-                  <option value="">Sin proveedor</option>
-                  {proveedores.map((p) => (
-                    <option key={p.id} value={p.id}>{p.nombre}</option>
-                  ))}
-                </select>
+                  options={[{ value: '', label: 'Sin proveedor' }, ...proveedores.map((p) => ({ value: p.id, label: p.nombre }))]}
+                  onChange={setProveedor}
+                />
               </div>
 
               <div className="field">
                 <label htmlFor="p-unidad">Unidad de medida</label>
-                <select
-                  className="input"
+                <SelectMenu
                   id="p-unidad"
                   value={unidad}
-                  onChange={(e) => setUnidad(e.target.value)}
-                >
-                  {UNIDADES.map((u) => (
-                    <option key={u.value} value={u.value}>{u.label}</option>
-                  ))}
-                </select>
+                  options={UNIDADES}
+                  onChange={setUnidad}
+                />
               </div>
 
               <div className="field">

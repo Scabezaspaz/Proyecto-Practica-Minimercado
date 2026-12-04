@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { usePopover } from '../hooks/usePopover'
 import Icon from './Icon'
 import type { Producto } from '../api/types'
 
@@ -10,11 +12,10 @@ type Props = {
 }
 
 // Selector de producto con búsqueda por coincidencias (combobox).
-// Siempre se abre hacia abajo y filtra la lista mientras el cliente escribe.
+// Filtra la lista mientras el cliente escribe; el menú se dibuja sobre la página.
 export default function ProductPicker({ productos, value, onChange, disabled }: Props) {
-  const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const ref = useRef<HTMLDivElement>(null)
+  const { open, setOpen, anchorRef, panelRef, style: panelStyle } = usePopover(270)
 
   const seleccionado = productos.find((p) => p.id === value)
 
@@ -24,23 +25,9 @@ export default function ProductPicker({ productos, value, onChange, disabled }: 
     return productos.filter((p) => p.nombre.toLowerCase().includes(q))
   }, [productos, query])
 
-  useEffect(() => {
-    function onDoc(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', onDoc)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDoc)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [])
 
   return (
-    <div className={`sdown ${open ? 'open' : ''}`} ref={ref}>
+    <div className={`sdown ${open ? 'open' : ''}`} ref={anchorRef}>
       <button
         type="button"
         className="input sdown-btn"
@@ -60,8 +47,8 @@ export default function ProductPicker({ productos, value, onChange, disabled }: 
         <Icon name="chevron-down" />
       </button>
 
-      {open && !disabled && (
-        <div className="sdown-menu">
+      {open && !disabled && createPortal(
+        <div className="sdown-menu" ref={panelRef} style={{ ...panelStyle, maxHeight: 260 }}>
           <div className="sdown-search">
             <Icon name="search" />
             <input
@@ -98,7 +85,8 @@ export default function ProductPicker({ productos, value, onChange, disabled }: 
               ))
             )}
           </ul>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )

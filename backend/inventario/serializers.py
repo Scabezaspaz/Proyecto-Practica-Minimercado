@@ -363,10 +363,33 @@ class CompraCreateSerializer(serializers.Serializer):
             'does_not_exist': 'El proveedor no existe o está inactivo.',
         }
     )
-    numero_factura = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
-    fecha_compra = serializers.DateField(required=False, allow_null=True, default=None)
-    fecha_pago = serializers.DateField(required=False, allow_null=True, default=None)
-    banco_pago = serializers.CharField(max_length=80, required=False, allow_blank=True, default='')
+    # Todos los datos de la compra son obligatorios, excepto la observación.
+    numero_factura = serializers.CharField(
+        max_length=50,
+        error_messages={
+            'required': 'Ingresa el número de factura.',
+            'blank': 'Ingresa el número de factura.',
+        }
+    )
+    fecha_compra = serializers.DateField(
+        error_messages={
+            'required': 'Selecciona la fecha de compra.',
+            'null': 'Selecciona la fecha de compra.',
+        }
+    )
+    fecha_pago = serializers.DateField(
+        error_messages={
+            'required': 'Selecciona la fecha de pago.',
+            'null': 'Selecciona la fecha de pago.',
+        }
+    )
+    banco_pago = serializers.CharField(
+        max_length=80,
+        error_messages={
+            'required': 'Selecciona el banco o medio de pago.',
+            'blank': 'Selecciona el banco o medio de pago.',
+        }
+    )
     observacion = serializers.CharField(required=False, allow_blank=True, default='')
     detalles = DetalleCompraInputSerializer(
         many=True,

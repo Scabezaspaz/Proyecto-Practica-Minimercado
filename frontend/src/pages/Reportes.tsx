@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../components/Icon'
+import SelectMenu from '../components/SelectMenu'
+import DatePicker from '../components/DatePicker'
 import api from '../api/client'
 import { getUsername } from '../api/auth'
 import type { Movimiento, Producto } from '../api/types'
@@ -166,26 +168,22 @@ export default function Reportes() {
 
         {modo === 'MES' ? (
           <>
-            <select className="input" style={{ maxWidth: 180 }} value={mes} onChange={(e) => setMes(Number(e.target.value))}>
-              {MESES.map((nombre, i) => (
-                <option key={i} value={i}>{nombre}</option>
-              ))}
-            </select>
-            <select className="input" style={{ maxWidth: 140 }} value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
-              {anios.map((a) => (
-                <option key={a} value={a}>{a}</option>
-              ))}
-            </select>
+            <SelectMenu style={{ width: 180 }} ariaLabel="Mes" value={String(mes)}
+              options={MESES.map((nombre, i) => ({ value: String(i), label: nombre }))}
+              onChange={(v) => setMes(Number(v))} />
+            <SelectMenu style={{ width: 140 }} ariaLabel="Año" value={String(anio)}
+              options={anios.map((a) => ({ value: String(a), label: String(a) }))}
+              onChange={(v) => setAnio(Number(v))} />
           </>
         ) : (
           <>
             <label className="hint" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               Desde
-              <input className="input" type="date" style={{ maxWidth: 170 }} value={desde} onChange={(e) => setDesde(e.target.value)} />
+              <DatePicker style={{ width: 170 }} ariaLabel="Desde" value={desde} max={hasta || undefined} onChange={setDesde} />
             </label>
             <label className="hint" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               Hasta
-              <input className="input" type="date" style={{ maxWidth: 170 }} value={hasta} onChange={(e) => setHasta(e.target.value)} />
+              <DatePicker style={{ width: 170 }} ariaLabel="Hasta" value={hasta} min={desde || undefined} onChange={setHasta} />
             </label>
           </>
         )}

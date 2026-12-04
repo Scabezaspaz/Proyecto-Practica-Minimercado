@@ -1,65 +1,72 @@
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
+import { usePopover } from '../hooks/usePopover'
 import Icon from './Icon'
+
+// Una opción puede ser un texto simple ('Bancolombia') o un par valor/etiqueta
+// ({ value: 'uuid', label: 'Granos' }), para usarlo con ids de la API.
+export type SelectOption = string | { value: string; label: string; disabled?: boolean }
 
 type Props = {
   id?: string
   value: string
-  options: string[]
+  options: SelectOption[]
   placeholder?: string
   onChange: (value: string) => void
+  ariaLabel?: string
+  invalid?: boolean
+  style?: CSSProperties
+  className?: string
+  disabled?: boolean
 }
 
-// Desplegable propio: SIEMPRE se abre hacia abajo (a diferencia del
-// <select> nativo, que el navegador puede abrir hacia arriba).
-export default function SelectMenu({ id, value, options, placeholder = 'Selecciona…', onChange }: Props) {
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
+const norm = (o: SelectOption) => (typeof o === 'string' ? { value: o, label: o, disabled: false } : o)
 
-  useEffect(() => {
-    function onDoc(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', onDoc)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('mousedown', onDoc)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [])
+// Desplegable propio con el estilo del sistema: reemplaza al <select> nativo,
+// que cada navegador dibuja distinto y que puede abrirse hacia arriba.
+export default function SelectMenu({
+  id, value, options, placeholder = 'Selecciona…', onChange, ariaLabel, invalid, style, className = '', disabled,
+}: Props) {
+  const items = options.map(norm)
+  const { open, setOpen, anchorRef, panelRef, style: panelStyle } = usePopover<HTMLUListElement>(Math.min(items.length * 37 + 10, 230))
+  const actual = items.find((o) => o.value === value)
+
 
   return (
-    <div className={`sdown ${open ? 'open' : ''}`} ref={ref}>
+    <div className={`sdown ${open ? 'open' : ''} ${className}`} ref={anchorRef} style={style}>
       <button
         type="button"
         id={id}
-        className="input sdown-btn"
+        className={`input sdown-btn ${invalid ? 'is-invalid' : ''}`}
+        disabled={disabled}
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-label={ariaLabel}
       >
-        <span className={`sdown-text ${value ? '' : 'sdown-ph'}`}>{value || placeholder}</span>
+        <span className={`sdown-text ${actual ? '' : 'sdown-ph'}`}>{actual ? actual.label : placeholder}</span>
         <Icon name="chevron-down" />
       </button>
-      {open && (
-        <ul className="sdown-menu" role="listbox">
-          {options.map((opt) => (
+      {open && !disabled && createPortal(
+        <ul className="sdown-menu" role="listbox" ref={panelRef} style={panelStyle}>
+          {items.map((opt) => (
             <li
-              key={opt}
+              key={opt.value || '__vacio'}
               role="option"
-              aria-selected={opt === value}
-              className={`sdown-item ${opt === value ? 'sel' : ''}`}
+              aria-selected={opt.value === value}
+              aria-disabled={opt.disabled || undefined}
+              className={`sdown-item ${opt.value === value ? 'sel' : ''} ${opt.disabled ? 'disabled' : ''}`}
               onClick={() => {
-                onChange(opt)
+                if (opt.disabled) return
+                onChange(opt.value)
                 setOpen(false)
               }}
             >
-              {opt}
+              {opt.label}
             </li>
           ))}
-        </ul>
+        </ul>,
+        document.body,
       )}
     </div>
   )

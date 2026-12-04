@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Icon from '../components/Icon'
 import MovimientoModal from '../components/MovimientoModal'
 import Pagination from '../components/Pagination'
+import SelectMenu from '../components/SelectMenu'
 import { getMovimientos } from '../api/movimientos'
 import type { Movimiento } from '../api/types'
 
@@ -80,21 +81,23 @@ export default function Movimientos() {
           <Icon name="search" />
           <input
             className="input"
+            autoComplete="off"
             placeholder="Buscar por producto…"
             value={filtroProducto}
             onChange={(e) => setFiltroProducto(e.target.value)}
           />
         </div>
-        <select
-          className="input"
-          style={{ maxWidth: 200 }}
+        <SelectMenu
+          style={{ width: 200 }}
+          ariaLabel="Filtrar por tipo"
           value={filtroTipo}
-          onChange={(e) => setFiltroTipo(e.target.value as '' | 'ENTRADA' | 'SALIDA')}
-        >
-          <option value="">Todos los tipos</option>
-          <option value="ENTRADA">Solo entradas</option>
-          <option value="SALIDA">Solo salidas</option>
-        </select>
+          options={[
+            { value: '', label: 'Todos los tipos' },
+            { value: 'ENTRADA', label: 'Solo entradas' },
+            { value: 'SALIDA', label: 'Solo salidas' },
+          ]}
+          onChange={(v) => setFiltroTipo(v as '' | 'ENTRADA' | 'SALIDA')}
+        />
       </div>
 
       <div className="card">

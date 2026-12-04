@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import Icon from '../components/Icon'
+import SelectMenu from '../components/SelectMenu'
 import { getProducto } from '../api/productos'
 import { getMovimientos } from '../api/movimientos'
 import { getUsername } from '../api/auth'
@@ -125,28 +126,12 @@ export default function ReporteProducto() {
       </div>
 
       <div className="toolbar no-print">
-        <select
-          className="input"
-          style={{ maxWidth: 180 }}
-          value={mes}
-          onChange={(e) => setMes(Number(e.target.value))}
-          disabled={todo}
-        >
-          {MESES.map((nombre, i) => (
-            <option key={i} value={i}>{nombre}</option>
-          ))}
-        </select>
-        <select
-          className="input"
-          style={{ maxWidth: 140 }}
-          value={anio}
-          onChange={(e) => setAnio(Number(e.target.value))}
-          disabled={todo}
-        >
-          {anios.map((a) => (
-            <option key={a} value={a}>{a}</option>
-          ))}
-        </select>
+        <SelectMenu style={{ width: 180 }} ariaLabel="Mes" value={String(mes)} disabled={todo}
+          options={MESES.map((nombre, i) => ({ value: String(i), label: nombre }))}
+          onChange={(v) => setMes(Number(v))} />
+        <SelectMenu style={{ width: 140 }} ariaLabel="Año" value={String(anio)} disabled={todo}
+          options={anios.map((a) => ({ value: String(a), label: String(a) }))}
+          onChange={(v) => setAnio(Number(v))} />
         <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <input type="checkbox" checked={todo} onChange={(e) => setTodo(e.target.checked)} />
           Todo el histórico

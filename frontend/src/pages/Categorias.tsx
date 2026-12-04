@@ -65,6 +65,7 @@ export default function Categorias() {
           <Icon name="search" />
           <input
             className="input"
+            autoComplete="off"
             placeholder="Buscar categoría…"
             value={busqueda}
             onChange={(e) => {

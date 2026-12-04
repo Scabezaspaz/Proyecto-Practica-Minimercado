@@ -65,6 +65,7 @@ export default function Proveedores() {
           <Icon name="search" />
           <input
             className="input"
+            autoComplete="off"
             placeholder="Buscar por nombre, NIT o contacto…"
             value={busqueda}
             onChange={(e) => {
