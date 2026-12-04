@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
 import ProductPicker from '../components/ProductPicker'
 import { CantidadInput, PesosInput } from '../components/NumeroInput'
+import SelectMenu from '../components/SelectMenu'
+import DatePicker from '../components/DatePicker'
+import BancoSelect from '../components/BancoSelect'
 import { createCompra } from '../api/compras'
 import { getProductos } from '../api/productos'
 import { proveedoresApi } from '../api/proveedores'
@@ -62,7 +65,11 @@ export default function NuevaCompra() {
   function validar(): Record<string, string> {
     const e: Record<string, string> = {}
     if (!proveedor) e.proveedor = 'Selecciona un proveedor.'
-    if (fechaCompra && fechaCompra > hoyISO()) e.fecha_compra = 'La fecha de compra no puede ser futura.'
+    if (!factura.trim()) e.numero_factura = 'Ingresa el número de factura.'
+    if (!fechaCompra) e.fecha_compra = 'Selecciona la fecha de compra.'
+    else if (fechaCompra > hoyISO()) e.fecha_compra = 'La fecha de compra no puede ser futura.'
+    if (!fechaPago) e.fecha_pago = 'Selecciona la fecha de pago.'
+    if (!banco.trim()) e.banco_pago = 'Selecciona el banco o medio de pago.'
     const completas = lineas.filter((l) => l.producto)
     if (completas.length === 0) e.detalles = 'Agrega al menos un producto a la compra.'
     else if (completas.some((l) => !(cantidadANumero(l.cantidad) > 0)))
@@ -128,7 +135,7 @@ export default function NuevaCompra() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form onSubmit={handleSubmit} noValidate autoComplete="off">
       <div className="page-head">
         <p>Registra lo que compraste a un proveedor. Cada producto genera una <b>entrada</b> de inventario.</p>
         <div className="page-actions">
@@ -150,26 +157,22 @@ export default function NuevaCompra() {
           <div className="form-grid">
             <div className={`field ${errores.proveedor ? 'invalid' : ''}`}>
               <label htmlFor="cp-proveedor">Proveedor</label>
-              <select
-                className="input"
+              <SelectMenu
                 id="cp-proveedor"
                 value={proveedor}
-                onChange={(e) => {
-                  setProveedor(e.target.value)
+                placeholder="Selecciona un proveedor"
+                options={proveedores.map((p) => ({ value: p.id, label: p.nombre }))}
+                onChange={(v) => {
+                  setProveedor(v)
                   limpiar('proveedor')
                 }}
-              >
-                <option value="" disabled>Selecciona un proveedor</option>
-                {proveedores.map((p) => (
-                  <option key={p.id} value={p.id}>{p.nombre}</option>
-                ))}
-              </select>
+              />
               {errorDe('proveedor')}
             </div>
 
             <div className={`field ${errores.numero_factura ? 'invalid' : ''}`}>
-              <label htmlFor="cp-factura">N.º de factura <span className="hint">(opcional)</span></label>
-              <input className="input" id="cp-factura" maxLength={50} value={factura} placeholder="Ej: FV-1024"
+              <label htmlFor="cp-factura">N.º de factura</label>
+              <input className="input" id="cp-factura" maxLength={50} autoComplete="off" value={factura} placeholder="Ej: FV-1024"
                 onChange={(e) => {
                   setFactura(e.target.value)
                   limpiar('numero_factura')
@@ -179,28 +182,37 @@ export default function NuevaCompra() {
 
             <div className={`field ${errores.fecha_compra ? 'invalid' : ''}`}>
               <label htmlFor="cp-fecha">Fecha de compra</label>
-              <input className="input" id="cp-fecha" type="date" max={hoyISO()} value={fechaCompra}
-                onChange={(e) => {
-                  setFechaCompra(e.target.value)
+              <DatePicker id="cp-fecha" max={hoyISO()} value={fechaCompra} clearable={false}
+                onChange={(v) => {
+                  setFechaCompra(v)
                   limpiar('fecha_compra')
                 }} />
               {errorDe('fecha_compra')}
             </div>
 
-            <div className="field">
-              <label htmlFor="cp-pago">Fecha de pago <span className="hint">(opcional)</span></label>
-              <input className="input" id="cp-pago" type="date" value={fechaPago} onChange={(e) => setFechaPago(e.target.value)} />
+            <div className={`field ${errores.fecha_pago ? 'invalid' : ''}`}>
+              <label htmlFor="cp-pago">Fecha de pago</label>
+              <DatePicker id="cp-pago" value={fechaPago}
+                onChange={(v) => {
+                  setFechaPago(v)
+                  limpiar('fecha_pago')
+                }} />
+              {errorDe('fecha_pago')}
             </div>
 
-            <div className="field">
-              <label htmlFor="cp-banco">Banco / medio de pago <span className="hint">(opcional)</span></label>
-              <input className="input" id="cp-banco" maxLength={80} value={banco} placeholder="Ej: Bancolombia, efectivo…"
-                onChange={(e) => setBanco(e.target.value)} />
+            <div className={`field ${errores.banco_pago ? 'invalid' : ''}`}>
+              <label htmlFor="cp-banco">Banco / medio de pago</label>
+              <BancoSelect id="cp-banco" value={banco} invalid={Boolean(errores.banco_pago)}
+                onChange={(v) => {
+                  setBanco(v)
+                  limpiar('banco_pago')
+                }} />
+              {errorDe('banco_pago')}
             </div>
 
             <div className="field">
               <label htmlFor="cp-obs">Observación <span className="hint">(opcional)</span></label>
-              <input className="input" id="cp-obs" value={observacion} onChange={(e) => setObservacion(e.target.value)} />
+              <input className="input" id="cp-obs" autoComplete="off" value={observacion} onChange={(e) => setObservacion(e.target.value)} />
             </div>
           </div>
         </div>

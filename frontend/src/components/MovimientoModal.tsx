@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import Icon from './Icon'
 import { CantidadInput, PesosInput } from './NumeroInput'
 import { cantidadAApi, cantidadANumero, pesosAApi } from '../lib/numeros'
-import SelectMenu from './SelectMenu'
+import BancoSelect from './BancoSelect'
+import DatePicker from './DatePicker'
 import ProductPicker from './ProductPicker'
 import type { Producto } from '../api/types'
 import { getProductos, apiErrorMessage } from '../api/productos'
@@ -17,19 +18,6 @@ type Props = {
 }
 
 // Bancos frecuentes (solo sugerencias; el campo admite cualquier texto).
-const BANCOS = [
-  'Bancolombia',
-  'Davivienda',
-  'BBVA',
-  'Banco de Bogotá',
-  'Banco de Occidente',
-  'Banco Agrario',
-  'Scotiabank Colpatria',
-  'Nequi',
-  'Daviplata',
-  'Efectivo',
-]
-
 export default function MovimientoModal({ tipoInicial, productoIdInicial, onClose, onSaved }: Props) {
   const [tipo, setTipo] = useState<'ENTRADA' | 'SALIDA'>(tipoInicial)
   const [productos, setProductos] = useState<Producto[]>([])
@@ -123,7 +111,7 @@ export default function MovimientoModal({ tipoInicial, productoIdInicial, onClos
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} autoComplete="off">
           <div className="modal-body">
             {productos.length === 0 ? (
               <div className="alert alert-warn" style={{ marginBottom: 0 }}>
@@ -202,6 +190,7 @@ export default function MovimientoModal({ tipoInicial, productoIdInicial, onClos
                           className="input"
                           id="m-fact"
                           type="text"
+                          autoComplete="off"
                           value={numeroFactura}
                           onChange={(e) => setNumeroFactura(e.target.value)}
                           placeholder="Ej: FAC-00123"
@@ -209,13 +198,7 @@ export default function MovimientoModal({ tipoInicial, productoIdInicial, onClos
                       </div>
                       <div className="field" style={{ margin: 0 }}>
                         <label htmlFor="m-fpago" className="hint">Fecha de pago</label>
-                        <input
-                          className="input"
-                          id="m-fpago"
-                          type="date"
-                          value={fechaPago}
-                          onChange={(e) => setFechaPago(e.target.value)}
-                        />
+                        <DatePicker id="m-fpago" value={fechaPago} onChange={setFechaPago} />
                       </div>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
@@ -230,13 +213,7 @@ export default function MovimientoModal({ tipoInicial, productoIdInicial, onClos
                       </div>
                       <div className="field" style={{ margin: 0 }}>
                         <label htmlFor="m-banco" className="hint">Banco donde se pagó</label>
-                        <SelectMenu
-                          id="m-banco"
-                          value={banco}
-                          options={BANCOS}
-                          placeholder="Selecciona un banco"
-                          onChange={setBanco}
-                        />
+                        <BancoSelect id="m-banco" value={banco} onChange={setBanco} />
                       </div>
                     </div>
                   </div>

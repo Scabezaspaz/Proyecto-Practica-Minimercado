@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
 import Pagination from '../components/Pagination'
+import SelectMenu from '../components/SelectMenu'
+import DatePicker from '../components/DatePicker'
 import { getCompras } from '../api/compras'
 import { proveedoresApi } from '../api/proveedores'
 import { fmtFecha, fmtMoneda } from '../lib/format'
@@ -80,27 +82,23 @@ export default function Compras() {
           <Icon name="search" />
           <input
             className="input"
+            autoComplete="off"
             placeholder="Buscar por factura o proveedor…"
             value={busqueda}
             onChange={(e) => filtrar(setBusqueda)(e.target.value)}
           />
         </div>
-        <select
-          className="input"
-          style={{ maxWidth: 220 }}
-          aria-label="Filtrar por proveedor"
+        <SelectMenu
+          style={{ width: 220 }}
+          ariaLabel="Filtrar por proveedor"
           value={proveedor}
-          onChange={(e) => filtrar(setProveedor)(e.target.value)}
-        >
-          <option value="">Todos los proveedores</option>
-          {proveedores.map((p) => (
-            <option key={p.id} value={p.id}>{p.nombre}</option>
-          ))}
-        </select>
-        <input className="input" type="date" style={{ maxWidth: 170 }} aria-label="Desde"
-          value={desde} onChange={(e) => filtrar(setDesde)(e.target.value)} />
-        <input className="input" type="date" style={{ maxWidth: 170 }} aria-label="Hasta"
-          value={hasta} onChange={(e) => filtrar(setHasta)(e.target.value)} />
+          options={[{ value: '', label: 'Todos los proveedores' }, ...proveedores.map((p) => ({ value: p.id, label: p.nombre }))]}
+          onChange={(v) => filtrar(setProveedor)(v)}
+        />
+        <DatePicker style={{ width: 170 }} ariaLabel="Desde" placeholder="Desde" max={hasta || undefined}
+          value={desde} onChange={(v) => filtrar(setDesde)(v)} />
+        <DatePicker style={{ width: 170 }} ariaLabel="Hasta" placeholder="Hasta" min={desde || undefined}
+          value={hasta} onChange={(v) => filtrar(setHasta)(v)} />
       </div>
 
       <div className="card">

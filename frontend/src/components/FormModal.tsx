@@ -35,7 +35,7 @@ export default function FormModal({ title, submitLabel, saving, onClose, onSubmi
           </button>
         </div>
 
-        <form onSubmit={onSubmit} noValidate>
+        <form onSubmit={onSubmit} noValidate autoComplete="off">
           <div className="modal-body">{children}</div>
 
           <div className="modal-foot">

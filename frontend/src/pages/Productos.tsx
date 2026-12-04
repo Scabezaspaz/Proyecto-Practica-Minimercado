@@ -4,6 +4,7 @@ import Icon from '../components/Icon'
 import ProductoModal from '../components/ProductoModal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Pagination from '../components/Pagination'
+import SelectMenu from '../components/SelectMenu'
 import { getProductos, deleteProducto, apiErrorMessage } from '../api/productos'
 import { categoriasApi } from '../api/categorias'
 import { proveedoresApi } from '../api/proveedores'
@@ -119,35 +120,26 @@ export default function Productos() {
           <Icon name="search" />
           <input
             className="input"
+            autoComplete="off"
             placeholder="Buscar producto…"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
         </div>
-        <select
-          className="input"
-          style={{ maxWidth: 220 }}
-          aria-label="Filtrar por categoría"
+        <SelectMenu
+          style={{ width: 220 }}
+          ariaLabel="Filtrar por categoría"
           value={filtroCategoria}
-          onChange={(e) => cambiarFiltro('categoria', e.target.value)}
-        >
-          <option value="">Todas las categorías</option>
-          {categorias.map((c) => (
-            <option key={c.id} value={c.id}>{c.nombre}</option>
-          ))}
-        </select>
-        <select
-          className="input"
-          style={{ maxWidth: 220 }}
-          aria-label="Filtrar por proveedor"
+          options={[{ value: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ value: c.id, label: c.nombre }))]}
+          onChange={(v) => cambiarFiltro('categoria', v)}
+        />
+        <SelectMenu
+          style={{ width: 220 }}
+          ariaLabel="Filtrar por proveedor"
           value={filtroProveedor}
-          onChange={(e) => cambiarFiltro('proveedor', e.target.value)}
-        >
-          <option value="">Todos los proveedores</option>
-          {proveedores.map((p) => (
-            <option key={p.id} value={p.id}>{p.nombre}</option>
-          ))}
-        </select>
+          options={[{ value: '', label: 'Todos los proveedores' }, ...proveedores.map((p) => ({ value: p.id, label: p.nombre }))]}
+          onChange={(v) => cambiarFiltro('proveedor', v)}
+        />
       </div>
 
       <div className="card">

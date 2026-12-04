@@ -245,6 +245,45 @@ textarea.input{min-height:92px;resize:vertical;line-height:1.5}
 .sdown-search svg{width:15px;height:15px;color:var(--muted);flex:none}
 .sdown-search input{flex:1;border:0;outline:0;background:transparent;font:inherit;color:var(--fg);padding:4px 2px}
 
+
+.sdown-btn:disabled{opacity:.55;cursor:not-allowed}
+.sdown-item.disabled{color:var(--muted);cursor:not-allowed;background:none}
+.is-invalid,.is-invalid:focus{border-color:var(--danger);box-shadow:0 0 0 3px var(--danger-tint)}
+
+/* Cuadros de texto: sin la esquina para cambiar el tamaño */
+textarea.input{resize:none}
+
+/* ---------- Calendario (DatePicker) ---------- */
+.dpick{position:relative}
+.dpick-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;font:inherit;cursor:pointer}
+.dpick-btn .dpick-ph{color:var(--muted)}
+.dpick-btn svg{width:16px;height:16px;color:var(--muted);flex:none}
+.dpick.open .dpick-btn{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.dpick-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:220;width:288px;background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-2);padding:12px}
+.dpick-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dpick-title{font-weight:600;font-size:14px;text-transform:capitalize;color:var(--fg)}
+.dpick-nav{width:32px;height:32px;display:grid;place-items:center;border:1px solid transparent;border-radius:8px;
+  background:none;color:var(--muted);cursor:pointer}
+.dpick-nav:hover{background:var(--bg);color:var(--fg)}
+.dpick-nav svg{width:16px;height:16px}
+.dpick-nav.prev svg{transform:rotate(90deg)}
+.dpick-nav.next svg{transform:rotate(-90deg)}
+.dpick-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dpick-dow{font-size:11px;font-weight:600;color:var(--muted);text-align:center;padding:4px 0 6px;letter-spacing:.03em}
+.dpick-day{height:34px;border:0;border-radius:8px;background:none;font:inherit;font-size:13px;color:var(--fg);cursor:pointer;
+  font-variant-numeric:tabular-nums;transition:background .12s}
+.dpick-day:hover:not(:disabled){background:var(--accent-tint)}
+.dpick-day.fuera{color:var(--muted);opacity:.55}
+.dpick-day.hoy{box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:600}
+.dpick-day.sel,.dpick-day.sel:hover{background:var(--accent);color:#fff;font-weight:600;opacity:1}
+.dpick-day:disabled{color:var(--muted);opacity:.3;cursor:not-allowed}
+.dpick-foot{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.dpick-link{border:0;background:none;color:var(--accent-ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  padding:4px 6px;border-radius:6px}
+.dpick-link:hover:not(:disabled){background:var(--accent-tint)}
+.dpick-link:disabled{color:var(--muted);cursor:not-allowed}
+
 /* ---------- Estado vacío ---------- */
 .empty{padding:56px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
 .empty-icon{width:54px;height:54px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:8px}

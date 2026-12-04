@@ -30,9 +30,16 @@ def producto2(categoria):
     )
 
 
+_facturas = iter(range(1, 10_000))
+
+
 def payload(proveedor, *lineas, **extra):
     datos = {
         'proveedor': str(proveedor.id),
+        'numero_factura': f'AUTO-{next(_facturas)}',
+        'fecha_compra': str(timezone.localdate()),
+        'fecha_pago': str(timezone.localdate()),
+        'banco_pago': 'Bancolombia',
         'detalles': [
             {'producto': str(p.id), 'cantidad': c, 'precio_unitario': pu}
             for p, c, pu in lineas
@@ -150,11 +157,28 @@ class TestRegistrarCompra:
         assert resp.status_code == 400
         assert 'numero_factura' in resp.data
 
-    def test_varias_compras_sin_factura(self, auth_client, proveedor, producto):
-        a = registrar(auth_client, proveedor, (producto, '1', '10'))
-        b = registrar(auth_client, proveedor, (producto, '1', '10'))
+    @pytest.mark.parametrize('campo', ['numero_factura', 'fecha_compra', 'fecha_pago', 'banco_pago'])
+    def test_datos_de_la_compra_son_obligatorios(self, auth_client, proveedor, producto, campo):
+        datos = payload(proveedor, (producto, '1', '10'))
+        del datos[campo]
 
-        assert a.status_code == b.status_code == 201
+        resp = auth_client.post(URL, datos, format='json')
+
+        assert resp.status_code == 400
+        assert campo in resp.data
+
+    @pytest.mark.parametrize('campo', ['numero_factura', 'banco_pago'])
+    def test_datos_de_texto_no_pueden_ir_vacios(self, auth_client, proveedor, producto, campo):
+        resp = registrar(auth_client, proveedor, (producto, '1', '10'), **{campo: '   '})
+
+        assert resp.status_code == 400
+        assert campo in resp.data
+
+    def test_observacion_es_opcional(self, auth_client, proveedor, producto):
+        resp = registrar(auth_client, proveedor, (producto, '1', '10'))
+
+        assert resp.status_code == 201
+        assert resp.data['observacion'] == ''
 
     def test_error_no_deja_datos_a_medias(self, auth_client, proveedor, producto, producto2):
         producto2.activo = False
